@@ -1,0 +1,189 @@
+<app-header></app-header>
+<div class="addresses-container">
+  <div class="page-header">
+    <h1>Адреса доставки</h1>
+    <button class="btn btn-primary" (click)="showAddForm()" [disabled]="loading">
+      + Добавить адрес
+    </button>
+  </div>
+  
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
+  
+  <div *ngIf="showAddressForm" class="address-form-card">
+    <h2>{{ editMode ? 'Редактирование адреса' : 'Добавление нового адреса' }}</h2>
+    
+    <div *ngIf="formError" class="alert alert-error">
+      {{ formError }}
+    </div>
+    
+    <form (ngSubmit)="saveAddress()" #addressForm="ngForm">
+      <div class="form-group">
+        <label for="country">Страна*</label>
+        <input
+          type="text"
+          id="country"
+          name="country"
+          [(ngModel)]="currentAddress.country"
+          required
+          class="form-control"
+          [disabled]="loading"
+        >
+      </div>
+      
+      <div class="form-group">
+        <label for="city">Город*</label>
+        <input
+          type="text"
+          id="city"
+          name="city"
+          [(ngModel)]="currentAddress.city"
+          required
+          class="form-control"
+          [disabled]="loading"
+        >
+      </div>
+      
+      <div class="form-group">
+        <label for="street">Улица*</label>
+        <input
+          type="text"
+          id="street"
+          name="street"
+          [(ngModel)]="currentAddress.street"
+          required
+          class="form-control"
+          [disabled]="loading"
+        >
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="houseNumber">Дом*</label>
+          <input
+            type="text"
+            id="houseNumber"
+            name="houseNumber"
+            [(ngModel)]="currentAddress.house_number"
+            required
+            class="form-control"
+            [disabled]="loading"
+          >
+        </div>
+        
+        <div class="form-group">
+          <label for="apartment">Квартира</label>
+          <input
+            type="text"
+            id="apartment"
+            name="apartment"
+            [(ngModel)]="currentAddress.apartment"
+            class="form-control"
+            [disabled]="loading"
+          >
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="postalCode">Почтовый индекс</label>
+        <input
+          type="text"
+          id="postalCode"
+          name="postalCode"
+          [(ngModel)]="currentAddress.postal_code"
+          class="form-control"
+          [disabled]="loading"
+        >
+      </div>
+      
+      <div class="form-group">
+        <label class="checkbox-label">
+          <input
+            type="checkbox"
+            [(ngModel)]="currentAddress.is_default"
+            name="isDefault"
+            [disabled]="loading"
+          >
+          Сделать адресом по умолчанию
+        </label>
+      </div>
+      
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="cancelForm()"
+          [disabled]="loading"
+        >
+          Отмена
+        </button>
+        
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="loading || !addressForm.valid"
+        >
+          <span *ngIf="!loading">{{ editMode ? 'Сохранить' : 'Добавить' }}</span>
+          <span *ngIf="loading">Сохранение...</span>
+        </button>
+      </div>
+    </form>
+  </div>
+  
+  <div *ngIf="loading && !showAddressForm" class="loading">
+    <p>Загрузка адресов...</p>
+  </div>
+  
+  <div *ngIf="!loading && addresses.length === 0 && !showAddressForm" class="no-addresses">
+    <p>У вас пока нет сохраненных адресов.</p>
+    <button class="btn btn-primary" (click)="showAddForm()">Добавить первый адрес</button>
+  </div>
+  
+  <div *ngIf="!loading && addresses.length > 0" class="addresses-list">
+    <div class="address-card" *ngFor="let address of addresses">
+      <div class="address-header">
+        <h3>
+          {{ address.country }}, {{ address.city }}, {{ address.street }} {{ address.house_number }}
+          <span *ngIf="address.apartment">, кв. {{ address.apartment }}</span>
+        </h3>
+        <span *ngIf="address.is_default" class="default-badge">По умолчанию</span>
+      </div>
+      
+      <div class="address-details">
+        <p><strong>Город:</strong> {{ address.city }}</p>
+        <p><strong>Улица:</strong> {{ address.street }} {{ address.house_number }}</p>
+        <p *ngIf="address.apartment"><strong>Квартира:</strong> {{ address.apartment }}</p>
+        <p *ngIf="address.postal_code"><strong>Индекс:</strong> {{ address.postal_code }}</p>
+      </div>
+      
+      <div class="address-actions">
+        <button 
+          class="btn btn-secondary btn-sm" 
+          (click)="showEditForm(address)"
+          [disabled]="loading"
+        >
+          Редактировать
+        </button>
+        
+        <button 
+          *ngIf="!address.is_default" 
+          class="btn btn-primary btn-sm" 
+          (click)="setDefaultAddress(address.address_id)"
+          [disabled]="loading"
+        >
+          Сделать по умолчанию
+        </button>
+        
+        <button 
+          class="btn btn-danger btn-sm" 
+          (click)="deleteAddress(address.address_id)"
+          [disabled]="loading"
+        >
+          Удалить
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<app-footer></app-footer>

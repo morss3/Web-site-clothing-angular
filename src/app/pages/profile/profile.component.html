@@ -1,0 +1,70 @@
+<app-header></app-header>
+<div class="profile-container">
+  <div class="profile-header">
+    <h1>Мой профиль</h1>
+    <button class="btn btn-secondary" (click)="logout()">Выйти</button>
+  </div>
+  
+  <div *ngIf="loading" class="loading">
+    <p>Загрузка профиля...</p>
+  </div>
+  
+  <div *ngIf="!loading && user" class="profile-card">
+    <h2>Личная информация</h2>
+    
+    <div class="profile-info">
+      <div class="info-row">
+        <span class="info-label">Имя:</span>
+        <span class="info-value">{{ user.first_name }}</span>
+      </div>
+      
+      <div class="info-row">
+        <span class="info-label">Фамилия:</span>
+        <span class="info-value">{{ user.last_name }}</span>
+      </div>
+      
+      <div class="info-row">
+        <span class="info-label">Email:</span>
+        <span class="info-value">{{ user.email }}</span>
+      </div>
+      
+      <div *ngIf="user.phone" class="info-row">
+        <span class="info-label">Телефон:</span>
+        <span class="info-value">{{ user.phone }}</span>
+      </div>
+      
+      
+    </div>
+  </div>
+  
+  <div *ngIf="!loading && user" class="profile-actions">
+    <h3>Быстрые действия</h3>
+    <div class="actions-grid">
+      <a routerLink="/orders" class="action-card">
+        <h4>Мои заказы</h4>
+        <p>Просмотр истории заказов</p>
+      </a>
+      
+      <a routerLink="/addresses" class="action-card">
+        <h4>Адреса доставки</h4>
+        <p>Управление адресами доставки</p>
+      </a>
+      
+      <a routerLink="/cart" class="action-card">
+        <h4>Корзина</h4>
+        <p>Перейти в корзину</p>
+      </a>
+      
+      <a routerLink="/catalog" class="action-card">
+        <h4>Каталог</h4>
+        <p>Продолжить покупки</p>
+      </a>
+    </div>
+  </div>
+  
+  <div *ngIf="!loading && !user" class="no-user">
+    <p>Не удалось загрузить данные профиля.</p>
+    <a routerLink="/login" class="btn btn-primary">Войти в аккаунт</a>
+  </div>
+</div>
+<app-footer></app-footer>

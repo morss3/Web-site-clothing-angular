@@ -1,0 +1,42 @@
+<app-header></app-header>
+<div class="home-page">
+    <section class="hero">
+    <div class="container">
+        <h1>Добро пожаловать в Clothing Store</h1>
+        <p>Лучшая одежда по доступным ценам</p>
+        <a routerLink="/catalog" class="btn-primary">Перейти в каталог</a>
+    </div>
+    </section>
+    
+    <section class="featured-products">
+    <div class="container">
+        <h2>Популярные товары</h2>
+        <div class="products-grid" *ngIf="products.length > 0">
+        <div class="product-card" *ngFor="let product of products">
+            <div class="product-image">
+            <img [src]="product.main_image || 'assets/no-image.png'" [alt]="product.name">
+            </div>
+            <div class="product-info">
+            <h3>{{ product.name }}</h3>
+            <div class="product-price">
+                <span class="current-price">{{ product.current_price | currency:'RUB':'symbol':'1.0-2' }}</span>
+                <span class="old-price" *ngIf="product.has_discount">
+                {{ product.price | currency:'RUB':'symbol':'1.0-2' }}
+                </span>
+            </div>
+            <a [routerLink]="['/product', product.product_id]" class="btn-view">Подробнее</a>
+            </div>
+        </div>
+        </div>
+        
+        <div class="no-products" *ngIf="products.length === 0 && !loading">
+        <p>Товары не найдены</p>
+        </div>
+        
+        <div class="loading" *ngIf="loading">
+        <p>Загрузка...</p>
+        </div>
+    </div>
+    </section>
+</div>
+<app-footer></app-footer>

@@ -1,0 +1,266 @@
+<app-header></app-header>
+<div class="checkout-container">
+  <h1>Оформление заказа</h1>
+  
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
+  
+  <div *ngIf="successMessage" class="alert alert-success">
+    {{ successMessage }}
+  </div>
+  
+  <div *ngIf="cartItems.length === 0" class="empty-cart">
+    <p>Ваша корзина пуста</p>
+    <a routerLink="/catalog" class="btn btn-primary">Перейти в каталог</a>
+  </div>
+  
+  <div *ngIf="cartItems.length > 0" class="checkout-content">
+    <div class="checkout-sections">
+      <!-- Секция 1: Адрес доставки -->
+      <section class="checkout-section">
+        <h2>Адрес доставки</h2>
+        
+        <div *ngIf="loadingAddresses" class="loading">
+          <p>Загрузка адресов...</p>
+        </div>
+        
+        <div *ngIf="!loadingAddresses && addresses.length === 0" class="no-addresses">
+          <p>У вас нет сохраненных адресов</p>
+        </div>
+        
+        <div *ngIf="!loadingAddresses && addresses.length > 0" class="address-selection">
+          <div class="address-options">
+            <div *ngFor="let address of addresses" class="address-option">
+              <label class="address-label">
+                <input
+                  type="radio"
+                  name="address"
+                  [value]="address.address_id"
+                  [(ngModel)]="selectedAddressId"
+                  [checked]="selectedAddressId === address.address_id"
+                >
+                <div class="address-card">
+                  <div class="address-header">
+                    <strong>{{ address.country }}, {{ address.city }}</strong>
+                    <span *ngIf="address.is_default" class="default-badge">По умолчанию</span>
+                  </div>
+                  <p>{{ address.street }}, д. {{ address.house_number }}</p>
+                  <p *ngIf="address.apartment">Кв. {{ address.apartment }}</p>
+                  <p *ngIf="address.postal_code">Индекс: {{ address.postal_code }}</p>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+        
+        <div class="address-actions">
+          <button 
+            type="button" 
+            class="btn btn-secondary" 
+            (click)="toggleAddressForm()"
+            [disabled]="loading"
+          >
+            {{ showAddressForm ? 'Отмена' : '+ Добавить новый адрес' }}
+          </button>
+          
+          <a routerLink="/addresses" class="btn btn-primary" *ngIf="!showAddressForm">
+            Управление адресами
+          </a>
+        </div>
+        
+        <!-- Форма добавления нового адреса -->
+        <div *ngIf="showAddressForm" class="new-address-form">
+          <h3>Новый адрес</h3>
+          <div class="form-group">
+            <label for="country">Страна*</label>
+            <input
+              type="text"
+              id="country"
+              [(ngModel)]="newAddress.country"
+              class="form-control"
+              required
+              [disabled]="loading"
+            >
+          </div>
+          
+          <div class="form-group">
+            <label for="city">Город*</label>
+            <input
+              type="text"
+              id="city"
+              [(ngModel)]="newAddress.city"
+              class="form-control"
+              required
+              [disabled]="loading"
+            >
+          </div>
+          
+          <div class="form-group">
+            <label for="street">Улица*</label>
+            <input
+              type="text"
+              id="street"
+              [(ngModel)]="newAddress.street"
+              class="form-control"
+              required
+              [disabled]="loading"
+            >
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="houseNumber">Дом*</label>
+              <input
+                type="text"
+                id="houseNumber"
+                [(ngModel)]="newAddress.house_number"
+                class="form-control"
+                required
+                [disabled]="loading"
+              >
+            </div>
+            
+            <div class="form-group">
+              <label for="apartment">Квартира</label>
+              <input
+                type="text"
+                id="apartment"
+                [(ngModel)]="newAddress.apartment"
+                class="form-control"
+                [disabled]="loading"
+              >
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="postalCode">Почтовый индекс</label>
+            <input
+              type="text"
+              id="postalCode"
+              [(ngModel)]="newAddress.postal_code"
+              class="form-control"
+              [disabled]="loading"
+            >
+          </div>
+          
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input
+                type="checkbox"
+                [(ngModel)]="newAddress.is_default"
+                [disabled]="loading"
+              >
+              Сделать адресом по умолчанию
+            </label>
+          </div>
+          
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="addNewAddress()"
+            [disabled]="loading"
+          >
+            Сохранить адрес
+          </button>
+        </div>
+      </section>
+      
+      <!-- Секция 2: Способ оплаты -->
+      <section class="checkout-section">
+        <h2>Способ оплаты</h2>
+        <div class="payment-options">
+          <label class="payment-option">
+            <input
+              type="radio"
+              name="payment"
+              value="cash"
+              [(ngModel)]="paymentMethod"
+              [checked]="paymentMethod === 'cash'"
+            >
+            <div class="payment-card">
+              <h4>Наличные при получении</h4>
+              <p>Оплата наличными курьеру при получении заказа</p>
+            </div>
+          </label>
+          
+          <label class="payment-option">
+            <input
+              type="radio"
+              name="payment"
+              value="card"
+              [(ngModel)]="paymentMethod"
+              [checked]="paymentMethod === 'card'"
+            >
+            <div class="payment-card">
+              <h4>Банковская карта</h4>
+              <p>Оплата картой онлайн или при получении</p>
+            </div>
+          </label>
+        </div>
+      </section>
+      
+      <!-- Секция 3: Примечания -->
+      <section class="checkout-section">
+        <h2>Примечания к заказу</h2>
+        <div class="form-group">
+          <textarea
+            [(ngModel)]="notes"
+            class="form-control"
+            rows="4"
+            placeholder="Дополнительные пожелания, комментарии к заказу..."
+            [disabled]="loading"
+          ></textarea>
+        </div>
+      </section>
+    </div>
+    
+    <!-- Боковая панель с итогами -->
+    <div class="checkout-sidebar">
+      <div class="order-summary">
+        <h2>Ваш заказ</h2>
+        
+        <div class="order-items">
+          <div *ngFor="let item of cartItems" class="order-item">
+            <div class="item-name">
+              {{ item.product_name }}
+              <span class="item-size">({{ item.size_name }})</span>
+            </div>
+            <div class="item-quantity-price">
+              {{ item.quantity }} × {{ formatPrice(item.discount_price || item.price) }}
+            </div>
+            <div class="item-total">
+              {{ formatPrice(getItemTotal(item)) }}
+            </div>
+          </div>
+        </div>
+        
+        <div class="order-total">
+          <div class="total-row">
+            <span>Итого:</span>
+            <span class="total-amount">{{ formatPrice(cartTotal) }}</span>
+          </div>
+        </div>
+        
+        <div class="order-actions">
+          <button
+            type="button"
+            class="btn btn-success btn-place-order"
+            (click)="placeOrder()"
+            [disabled]="loading || !selectedAddressId || cartItems.length === 0"
+          >
+            <span *ngIf="!loading">Оформить заказ</span>
+            <span *ngIf="loading">Оформление...</span>
+          </button>
+          
+          <a routerLink="/cart" class="btn btn-secondary">Вернуться в корзину</a>
+        </div>
+        
+        <div class="order-note">
+          <p>Нажимая кнопку "Оформить заказ", вы соглашаетесь с условиями обработки персональных данных.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<app-footer></app-footer>

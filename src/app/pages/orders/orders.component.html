@@ -1,0 +1,71 @@
+<app-header></app-header>
+<div class="orders-container">
+  <h1>Мои заказы</h1>
+  
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
+  
+  <div *ngIf="loading" class="loading">
+    <p>Загрузка заказов...</p>
+  </div>
+  
+  <div *ngIf="!loading && orders.length === 0" class="no-orders">
+    <p>У вас пока нет заказов</p>
+    <a routerLink="/catalog" class="btn btn-primary">Начать покупки</a>
+  </div>
+  
+  <div *ngIf="!loading && orders.length > 0" class="orders-list">
+    <div class="orders-table">
+      <div class="table-header">
+        <div class="header-cell">Номер заказа</div>
+        <div class="header-cell">Дата</div>
+        <!-- <div class="header-cell">Статус</div> -->
+        <div class="header-cell">Сумма</div>
+        <div class="header-cell">Товары</div>
+        <div class="header-cell">Действия</div>
+      </div>
+      
+      
+    </div>
+    
+    <div class="orders-grid">
+      <div *ngFor="let order of orders" class="order-card">
+        <div class="order-header">
+          <div class="order-number">{{ order.order_number }}</div>
+          <div class="order-date">{{ formatDate(order.created_at) }}</div>
+        </div>
+        
+        <div class="order-body">
+          <!-- <div class="order-status-row"> -->
+            <!-- <span class="order-status" [class]="getStatusClass(order.status)">
+              {{ order.status_text }}
+            </span> -->
+            <!-- <span class="payment-status">{{ order.payment_status_text }}</span> -->
+          <!-- </div> -->
+          
+          <div class="order-total">
+            Итого: {{ formatPrice(order.total_amount) }}
+          </div>
+          
+          <div class="order-items-count">
+            Товаров: {{ order.items_count || 0 }}
+          </div>
+          
+          <div *ngIf="order.shipping_address" class="order-address">
+            <strong>Адрес доставки:</strong><br>
+            {{ order.shipping_address.city }}, {{ order.shipping_address.street }}, 
+            д. {{ order.shipping_address.house_number }}
+          </div>
+        </div>
+        
+        <div class="order-actions">
+          <a [routerLink]="['/order', order.order_id]" class="btn btn-primary">
+            Подробнее о заказе
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<app-footer></app-footer>

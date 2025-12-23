@@ -1,0 +1,211 @@
+<app-header></app-header>
+<div class="catalog-container">
+  <h1>Каталог товаров</h1>
+  
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
+  
+  <div class="catalog-content">
+    <!-- Фильтры -->
+    <aside class="catalog-filters">
+      <div class="filters-card">
+        <h3>Фильтры</h3>
+        
+        <!-- Категории -->
+        <div class="filter-section">
+          <h4>Категории</h4>
+          <div class="category-list">
+            <button 
+              class="category-btn" 
+              [class.active]="!selectedCategoryId"
+              (click)="selectCategory(null)"
+            >
+              Все категории
+            </button>
+            
+            <div *ngFor="let category of categories" class="category-group">
+              <button 
+                class="category-btn" 
+                [class.active]="selectedCategoryId === category.category_id"
+                (click)="selectCategory(category.category_id)"
+              >
+                {{ category.name }}
+              </button>
+              
+              <div *ngFor="let subcategory of category.subcategories" class="subcategory-group">
+                <button 
+                  class="subcategory-btn" 
+                  [class.active]="selectedCategoryId === subcategory.category_id"
+                  (click)="selectCategory(subcategory.category_id)"
+                >
+                  {{ subcategory.name }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Наличие -->
+        <div class="filter-section">
+          <h4>Наличие</h4>
+          <label class="checkbox-label">
+            <input 
+              type="checkbox" 
+              [(ngModel)]="inStockOnly"
+              (change)="applyFilters()"
+              [disabled]="loading"
+            >
+            Только в наличии
+          </label>
+        </div>
+        
+        <!-- Поиск -->
+        <div class="filter-section">
+          <h4>Поиск</h4>
+          <div class="search-box">
+            <input 
+              type="text" 
+              [(ngModel)]="searchQuery" 
+              (keyup.enter)="applyFilters()"
+              placeholder="Название товара..."
+              class="form-control"
+              [disabled]="loading"
+            >
+            <button 
+              class="btn btn-primary" 
+              (click)="applyFilters()"
+              [disabled]="loading"
+            >
+              Найти
+            </button>
+          </div>
+        </div>
+        
+        <!-- Кнопки фильтров -->
+        <div class="filter-actions">
+          <button 
+            class="btn btn-primary" 
+            (click)="applyFilters()"
+            [disabled]="loading"
+          >
+            Применить фильтры
+          </button>
+          <button 
+            class="btn btn-secondary" 
+            (click)="clearFilters()"
+            [disabled]="loading"
+          >
+            Сбросить
+          </button>
+        </div>
+      </div>
+    </aside>
+    
+    <!-- Товары -->
+    <main class="catalog-products">
+      <!-- Информация о фильтрах -->
+      <div class="filters-info" *ngIf="selectedCategoryId || inStockOnly || searchQuery">
+        <h3>
+          Найдено товаров: {{ filteredProducts.length }}
+          <span *ngIf="selectedCategoryId" class="filter-tag">
+            Категория: {{ getCategoryName(selectedCategoryId) }}
+          </span>
+          <span *ngIf="inStockOnly" class="filter-tag">
+            Только в наличии
+          </span>
+          <span *ngIf="searchQuery" class="filter-tag">
+            Поиск: "{{ searchQuery }}"
+          </span>
+        </h3>
+      </div>
+      
+      <!-- Состояние загрузки -->
+      <div *ngIf="loading" class="loading">
+        <p>Загрузка товаров...</p>
+      </div>
+      
+      <!-- Состояние пустого результата -->
+      <div *ngIf="!loading && filteredProducts.length === 0" class="no-products">
+        <p>Товары не найдены</p>
+        <button 
+          class="btn btn-primary" 
+          (click)="clearFilters()"
+          [disabled]="loading"
+        >
+          Показать все товары
+        </button>
+      </div>
+      
+      <!-- Список товаров -->
+      <div *ngIf="!loading && filteredProducts.length > 0" class="products-grid">
+        <div *ngFor="let product of filteredProducts" class="product-card">
+          <div class="product-image">
+            <a [routerLink]="['/product', product.product_id]">
+              <img [src]="product.main_image || 'assets/no-image.png'" [alt]="product.name">
+            </a>
+            <span *ngIf="product.has_discount" class="discount-badge">Скидка</span>
+            <span *ngIf="product.quantity === 0" class="out-of-stock-badge">Нет в наличии</span>
+          </div>
+          
+          <div class="product-info">
+            <h3>
+              <a [routerLink]="['/product', product.product_id]">{{ product.name }}</a>
+            </h3>
+            
+            <div class="product-category">
+              {{ product.category_name }}
+            </div>
+            
+            <div class="product-price">
+              <span class="current-price">{{ formatPrice(product.current_price) }}</span>
+              <span *ngIf="product.has_discount" class="old-price">
+                {{ formatPrice(product.price) }}
+              </span>
+            </div>
+            
+            <div class="product-sizes" *ngIf="product.sizes.length > 0">
+              <div class="size-label">Размеры:</div>
+              <div class="size-buttons">
+                <button 
+                  *ngFor="let size of product.sizes" 
+                  class="size-btn" 
+                  [class.selected]="selectedSizes[product.product_id] === size.size_id"
+                  [class.out-of-stock]="size.quantity === 0"
+                  [disabled]="size.quantity === 0"
+                  (click)="selectSize(product.product_id, size.size_id)"
+                >
+                  {{ size.size_name }}
+                  <span *ngIf="size.quantity === 0" class="size-tooltip">Нет в наличии</span>
+                </button>
+              </div>
+            </div>
+            
+            <div class="product-availability" *ngIf="product.quantity > 0">
+              В наличии: {{ product.quantity }} шт.
+            </div>
+            
+            <div class="product-actions">
+              <button 
+                class="btn btn-primary"
+                (click)="addToCart(product)"
+                [disabled]="addingToCart.has(product.product_id) || !selectedSizes[product.product_id] || product.quantity === 0"
+              >
+                <span *ngIf="!addingToCart.has(product.product_id)">В корзину</span>
+                <span *ngIf="addingToCart.has(product.product_id)">Добавляем...</span>
+              </button>
+              
+              <a 
+                [routerLink]="['/product', product.product_id]" 
+                class="btn btn-secondary"
+              >
+                Подробнее
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<app-footer></app-footer>

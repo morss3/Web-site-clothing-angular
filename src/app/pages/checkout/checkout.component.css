@@ -1,0 +1,387 @@
+/* Общий контейнер */
+.checkout-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+
+.checkout-container h1 {
+  text-align: center;
+  font-size: 28px;
+  color: #333;
+  margin-bottom: 32px;
+}
+
+/* Алерты */
+.alert {
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin-bottom: 24px;
+  font-size: 15px;
+  text-align: center;
+}
+
+.alert-error {
+  background-color: #ffebee;
+  color: #c62828;
+  border-left: 4px solid #d32f2f;
+}
+
+.alert-success {
+  background-color: #e8f5e9;
+  color: #2e7d32;
+  border-left: 4px solid #388e3c;
+}
+
+/* Пустая корзина */
+.empty-cart {
+  text-align: center;
+  padding: 60px 20px;
+  color: #666;
+}
+
+.empty-cart .btn {
+  margin-top: 20px;
+  display: inline-block;
+  padding: 12px 24px;
+  background-color: #1976d2;
+  color: white;
+  text-decoration: none;
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.empty-cart .btn:hover {
+  background-color: #1565c0;
+}
+
+/* Основной контент оформления */
+.checkout-content {
+  display: flex;
+  gap: 32px;
+}
+
+/* Секции оформления */
+.checkout-sections {
+  flex: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.checkout-section {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  padding: 24px;
+}
+
+.checkout-section h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 20px;
+  color: #333;
+}
+
+/* Загрузка адресов */
+.loading {
+  text-align: center;
+  padding: 20px;
+  color: #666;
+}
+
+.no-addresses {
+  padding: 20px;
+  color: #666;
+  text-align: center;
+}
+
+/* Выбор адреса */
+.address-options {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.address-label {
+  display: block;
+  cursor: pointer;
+}
+
+.address-option input[type="radio"] {
+  display: none;
+}
+
+.address-card {
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 16px;
+  transition: border-color 0.2s;
+}
+
+.address-option input[type="radio"]:checked + .address-card {
+  border-color: #1976d2;
+  background-color: #f0f7ff;
+}
+
+.address-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.default-badge {
+  background-color: #e8f5e9;
+  color: #2e7d32;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.address-card p {
+  margin: 4px 0;
+  color: #555;
+  font-size: 15px;
+}
+
+/* Действия с адресом */
+.address-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+/* Форма нового адреса */
+.new-address-form {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px dashed #eee;
+}
+
+.new-address-form h3 {
+  margin-top: 0;
+  margin-bottom: 16px;
+  font-size: 18px;
+  color: #333;
+}
+
+/* Способ оплаты */
+.payment-options {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.payment-option {
+  display: block;
+  cursor: pointer;
+}
+
+.payment-option input[type="radio"] {
+  display: none;
+}
+
+.payment-card {
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 16px;
+  transition: border-color 0.2s;
+}
+
+.payment-option input[type="radio"]:checked + .payment-card {
+  border-color: #1976d2;
+  background-color: #f0f7ff;
+}
+
+.payment-card h4 {
+  margin: 0 0 6px 0;
+  color: #333;
+  font-size: 16px;
+}
+
+.payment-card p {
+  margin: 0;
+  color: #666;
+  font-size: 14px;
+}
+
+/* Примечания */
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-control {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background-color: #fff;
+  transition: border-color 0.2s;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: #1976d2;
+  box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.15);
+}
+
+.form-control:disabled {
+  background-color: #f5f5f5;
+}
+
+.form-row {
+  display: flex;
+  gap: 16px;
+}
+
+.form-row .form-group {
+  flex: 1;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  color: #444;
+  cursor: pointer;
+}
+
+.checkbox-label input {
+  margin: 0;
+  transform: scale(1.2);
+}
+
+/* Боковая панель */
+.checkout-sidebar {
+  flex: 1;
+  position: sticky;
+  top: 20px;
+  align-self: flex-start;
+}
+
+.order-summary {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  padding: 24px;
+  position: sticky;
+  top: 20px;
+}
+
+.order-summary h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 20px;
+  color: #333;
+}
+
+/* Товары в заказе */
+.order-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #eee;
+  font-size: 15px;
+}
+
+.item-name {
+  flex: 2;
+  font-weight: 500;
+}
+
+.item-size {
+  color: #666;
+  font-weight: normal;
+  margin-left: 6px;
+}
+
+.item-quantity-price {
+  flex: 1;
+  color: #666;
+  text-align: right;
+}
+
+.item-total {
+  width: 80px;
+  text-align: right;
+  font-weight: 600;
+  color: #1976d2;
+}
+
+/* Итог */
+.order-total {
+  margin: 20px 0;
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 18px;
+  font-weight: bold;
+  color: #1976d2;
+}
+
+/* Кнопки оформления */
+.order-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.btn {
+  padding: 12px;
+  font-size: 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.btn-success {
+  background-color: #2e7d32;
+  color: white;
+}
+
+.btn-success:hover:not(:disabled) {
+  background-color: #1b5e20;
+}
+
+.btn-secondary {
+  background-color: #f5f5f5;
+  color: #333;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: #e0e0e0;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Примечание о согласии */
+.order-note {
+  font-size: 13px;
+  color: #666;
+  line-height: 1.5;
+}
+
+.order-note p {
+  margin: 0;
+}
+

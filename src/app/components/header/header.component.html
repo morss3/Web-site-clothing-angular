@@ -1,0 +1,29 @@
+<header class="header">
+    <div class="container">
+        <div class="header-content">
+            <div class="logo">
+                <a routerLink="/" class="logo-link">Clothing Store</a>
+            </div>
+
+            <nav class="nav">
+                <a routerLink="/catalog" class="nav-link">Каталог</a>
+                <a routerLink="/cart" class="nav-link">
+                    Корзина
+                    <span class="cart-badge" *ngIf="cartCount$ | async as count">{{ count }}</span>
+                </a>
+
+                <ng-container *ngIf="isAuthenticated$ | async; else guestLinks">
+                    <a routerLink="/profile" class="nav-link">Профиль</a>
+                    <a routerLink="/orders" class="nav-link">Заказы</a>
+                    <a routerLink="/aboutus" class="nav-link">О нас</a>
+                    <button (click)="logout()" class="btn-logout">Выйти</button>
+                </ng-container>
+
+                <ng-template #guestLinks>
+                    <a routerLink="/login" class="nav-link">Войти</a>
+                    <a routerLink="/register" class="nav-link">Регистрация</a>
+                </ng-template>
+            </nav>
+        </div>
+    </div>
+</header>

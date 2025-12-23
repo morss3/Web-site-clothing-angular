@@ -1,0 +1,187 @@
+<app-header></app-header>
+<div class="product-container">
+  
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
+  
+  <div *ngIf="loading" class="loading">
+    <p>Загрузка товара...</p>
+  </div>
+  
+  <div *ngIf="!loading && product" class="product-details">
+    <!-- Основная информация о товаре -->
+    <div class="product-main">
+      <!-- Галерея изображений -->
+      <div class="product-gallery">
+        <div class="main-image">
+          <img 
+            [src]="(product.images && product.images[selectedImageIndex]?.image_url) || product.main_image || 'assets/no-image.png'" 
+            [alt]="product.name"
+          >
+        </div>
+        
+        <div *ngIf="product.images && product.images.length > 1" class="thumbnail-list">
+          <div 
+            *ngFor="let image of product.images; let i = index" 
+            class="thumbnail" 
+            [class.active]="selectedImageIndex === i"
+            (click)="selectImage(i)"
+          >
+            <img [src]="image.image_url" [alt]="product.name + ' - фото ' + (i + 1)">
+          </div>
+        </div>
+      </div>
+      
+      <!-- Информация о товаре -->
+      <div class="product-info">
+        <h1>{{ product.name }}</h1>
+        
+        <div class="product-meta">
+          <span class="product-category">{{ product.category_name }}</span>
+          <span class="product-sku" *ngIf="product.sku">Артикул: {{ product.sku }}</span>
+        </div>
+        
+        <div class="product-price-section">
+          <div class="price-block">
+            <div class="current-price">{{ formatPrice(product.current_price) }}</div>
+            <div *ngIf="product.has_discount" class="old-price">
+              {{ formatPrice(product.price) }}
+            </div>
+            <div *ngIf="product.has_discount" class="discount-percent">
+              -{{ (100 - (product.current_price / product.price * 100)).toFixed(0) }}%
+            </div>
+          </div>
+          
+          <div class="availability" [class.in-stock]="product.quantity > 0" [class.out-of-stock]="product.quantity === 0">
+            {{ product.quantity > 0 ? 'В наличии' : 'Нет в наличии' }}
+            <span *ngIf="product.quantity > 0">({{ product.quantity }} шт.)</span>
+          </div>
+        </div>
+        
+        <!-- Выбор размера -->
+        <div *ngIf="product.sizes.length > 0" class="size-selection">
+          <h3>Размер:</h3>
+          <div class="size-options">
+            <button 
+              *ngFor="let size of product.sizes" 
+              class="size-option" 
+              [class.selected]="selectedSizeId === size.size_id"
+              [class.out-of-stock]="size.quantity === 0"
+              [disabled]="size.quantity === 0"
+              (click)="selectSize(size.size_id)"
+            >
+              {{ size.size_name }}
+              <span class="size-quantity" *ngIf="size.quantity > 0">
+                {{ size.quantity }} шт.
+              </span>
+            </button>
+          </div>
+          
+          <div *ngIf="addToCartError && addToCartError.includes('размер')" class="error-message">
+            {{ addToCartError }}
+          </div>
+        </div>
+        
+        <!-- Выбор количества -->
+        <div *ngIf="selectedSizeId && getSelectedSize()?.quantity > 0" class="quantity-selection">
+          <h3>Количество:</h3>
+          <div class="quantity-controls">
+            <button 
+              class="quantity-btn" 
+              (click)="decreaseQuantity()"
+              [disabled]="quantity <= 1"
+            >
+              -
+            </button>
+            <span class="quantity-value">{{ quantity }}</span>
+            <button 
+              class="quantity-btn" 
+              (click)="increaseQuantity()"
+              [disabled]="quantity >= getMaxQuantity()"
+            >
+              +
+            </button>
+            <span class="max-quantity">Доступно: {{ getMaxQuantity() }} шт.</span>
+          </div>
+        </div>
+        
+        <!-- Кнопки действий -->
+        <div class="product-actions">
+          <button 
+            class="btn btn-primary btn-add-to-cart"
+            (click)="addToCart()"
+            [disabled]="addingToCart || !selectedSizeId || product.quantity === 0"
+          >
+            <span *ngIf="!addingToCart">Добавить в корзину</span>
+            <span *ngIf="addingToCart">Добавляем...</span>
+          </button>
+          
+          
+          <div *ngIf="addToCartError && !addToCartError.includes('размер')" class="error-message">
+            {{ addToCartError }}
+          </div>
+        </div>
+        
+        <!-- Описание товара -->
+        <div class="product-description" *ngIf="product.description">
+          <h3>Описание</h3>
+          <div [innerHTML]="product.description"></div>
+        </div>
+        
+        <!-- Размерная сетка -->
+        <div class="size-guide" *ngIf="product?.size_guide">
+          <h3>Размерная сетка</h3>
+          <div [innerHTML]="product?.size_guide"></div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Похожие товары -->
+    <div *ngIf="relatedProducts.length > 0" class="related-products">
+      <h2>Похожие товары</h2>
+      
+      <div *ngIf="loadingRelated" class="loading">
+        <p>Загрузка похожих товаров...</p>
+      </div>
+      
+      <div *ngIf="!loadingRelated" class="related-grid">
+        <div *ngFor="let relatedProduct of relatedProducts" class="related-product-card">
+          <div class="related-product-image">
+            <a [routerLink]="['/product', relatedProduct.product_id]">
+              <img [src]="relatedProduct.main_image || 'assets/no-image.png'" [alt]="relatedProduct.name">
+            </a>
+          </div>
+          
+          <div class="related-product-info">
+            <h3>
+              <a [routerLink]="['/product', relatedProduct.product_id]">{{ relatedProduct.name }}</a>
+            </h3>
+            
+            <div class="related-product-price">
+              <span class="current-price">{{ formatPrice(relatedProduct.current_price) }}</span>
+              <span *ngIf="relatedProduct.has_discount" class="old-price">
+                {{ formatPrice(relatedProduct.price) }}
+              </span>
+            </div>
+            
+            <div class="related-product-actions">
+              <a 
+                [routerLink]="['/product', relatedProduct.product_id]" 
+                class="btn btn-primary"
+              >
+                Подробнее
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div *ngIf="!loading && !product" class="product-not-found">
+    <p>Товар не найден</p>
+    <a routerLink="/catalog" class="btn btn-primary">Вернуться в каталог</a>
+  </div>
+</div>
+<app-footer></app-footer>

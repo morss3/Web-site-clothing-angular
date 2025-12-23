@@ -1,0 +1,61 @@
+<app-header></app-header>
+<div class="auth-container">
+  <div class="auth-card">
+    <h2>Вход в аккаунт</h2>
+    
+    <div *ngIf="errorMessage" class="alert alert-error">
+      {{ errorMessage }}
+    </div>
+    
+    <div *ngIf="successMessage" class="alert alert-success">
+      {{ successMessage }}
+    </div>
+    
+    <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          [(ngModel)]="credentials.email"
+          required
+          email
+          class="form-control"
+          [disabled]="loading"
+        >
+      </div>
+      
+      <div class="form-group">
+        <label for="password">Пароль</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          [(ngModel)]="credentials.password"
+          required
+          minlength="6"
+          class="form-control"
+          [disabled]="loading"
+        >
+      </div>
+      
+      <div class="form-group">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="loading || !loginForm.valid"
+        >
+          <span *ngIf="!loading">Войти</span>
+          <span *ngIf="loading">Вход...</span>
+        </button>
+      </div>
+    </form>
+    
+    <div class="auth-links">
+      <p>Нет аккаунта? <a routerLink="/register">Зарегистрироваться</a></p>
+      <p><a routerLink="/">Вернуться на главную</a></p>
+    </div>
+  </div>
+</div>
+<app-footer></app-footer>
